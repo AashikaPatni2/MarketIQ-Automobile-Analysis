@@ -1,0 +1,42 @@
+
+name: MarketIQ CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-sas-files:
+    name: Validate SAS Programs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check SAS program files
+        run: |
+          echo "Checking MarketIQ SAS programs..."
+
+          count=0
+          for file in *.sas; do
+            if [ -f "$file" ]; then
+              if [ ! -s "$file" ]; then
+                echo "ERROR: $file is empty"
+                exit 1
+              fi
+              echo "PASS: $file"
+              count=$((count + 1))
+            fi
+          done
+
+          if [ "$count" -eq 0 ]; then
+            echo "ERROR: No SAS files found"
+            exit 1
+          fi
+
+          echo "Successfully checked $count SAS files."
